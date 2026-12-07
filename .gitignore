@@ -1,0 +1,9 @@
+bin/
+build/
+results/
+*.o
+*.exe
+*.obj
+.vs/
+.vscode/
+.vibe-wise/
