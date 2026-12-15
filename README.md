@@ -46,6 +46,8 @@ cmake -S . -B build
 cmake --build build --config Release
 ```
 
+Full Windows instructions (installing the tools, run commands, `scripts\run_tests.ps1`, known issues): [docs/WINDOWS.md](docs/WINDOWS.md).
+
 ## Run
 
 ```bash
