@@ -56,10 +56,15 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
 
     #pragma omp parallel
     {
+        /* Loop indices are declared here, not in the for statements: MSVC's
+         * C compiler rejects "for (int i = ...)" under OpenMP. Declared inside
+         * the parallel region, so every thread has its own copy. */
+        int i, j;
+
         /* Steps 1-6: split + initial alignment, in parallel over blocks. */
         #pragma omp for collapse(2) schedule(static)
-        for (int i = 0; i < q; i++) {
-            for (int j = 0; j < q; j++) {
+        for (i = 0; i < q; i++) {
+            for (j = 0; j < q; j++) {
                 a[AT(i, j)] = slabA + AT(i, j) * blk;
                 b[AT(i, j)] = slabB + AT(i, j) * blk;
                 block_extract(Ap, N, i, (j + i) % q, bs, a[AT(i, j)]); /* left by i */
@@ -73,8 +78,8 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
         for (int step = 0; step < q; step++) {
             /* Step 7: all local block multiplications in parallel. */
             #pragma omp for collapse(2) schedule(static)
-            for (int i = 0; i < q; i++)
-                for (int j = 0; j < q; j++)
+            for (i = 0; i < q; i++)
+                for (j = 0; j < q; j++)
                     block_multiply_add(a[AT(i, j)], b[AT(i, j)], slabC + AT(i, j) * blk, bs);
             /* implicit barrier: nobody shifts while someone still multiplies */
 
@@ -83,13 +88,13 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
             /* Step 8: shift A left by 1 and B up by 1 (with wraparound). */
             #pragma omp single
             {
-                for (int i = 0; i < q; i++)
-                    for (int j = 0; j < q; j++)
+                for (i = 0; i < q; i++)
+                    for (j = 0; j < q; j++)
                         tmp[AT(i, j)] = a[AT(i, (j + 1) % q)];
                 { double **s = a; a = tmp; tmp = s; }
 
-                for (int i = 0; i < q; i++)
-                    for (int j = 0; j < q; j++)
+                for (i = 0; i < q; i++)
+                    for (j = 0; j < q; j++)
                         tmp[AT(i, j)] = b[AT((i + 1) % q, j)];
                 { double **s = b; b = tmp; tmp = s; }
             } /* implicit barrier: everyone sees the new a/b before step 7 */
@@ -97,8 +102,8 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
 
         /* Reassemble C from its blocks, in parallel. */
         #pragma omp for collapse(2) schedule(static)
-        for (int i = 0; i < q; i++)
-            for (int j = 0; j < q; j++)
+        for (i = 0; i < q; i++)
+            for (j = 0; j < q; j++)
                 block_insert(Cp, N, i, j, bs, slabC + AT(i, j) * blk);
     }
 
