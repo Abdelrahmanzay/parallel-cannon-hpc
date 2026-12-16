@@ -1,6 +1,5 @@
 bin/
 build/
-results/
 *.o
 *.exe
 *.obj
