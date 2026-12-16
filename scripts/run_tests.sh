@@ -44,6 +44,13 @@ for n in $SIZES; do
   done
 done
 
+echo "== MPI (overlapped shifts) =="
+for n in $SIZES; do
+  for p in 1 2 4 5 9 16; do
+    check "mpi_overlap n=$n p=$p" $MPIRUN $MPI_FLAGS -np "$p" ./bin/cannon_mpi_overlap -n "$n" --verify
+  done
+done
+
 echo "== File input / output (all versions must write identical C) =="
 tmp=$(mktemp -d)
 ./bin/matgen 37 "$tmp/A.txt" 7 >/dev/null
