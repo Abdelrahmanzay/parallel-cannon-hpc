@@ -8,6 +8,8 @@ Matrix multiplication **C = A × B** (two n × n matrices) with Cannon's algorit
 | OpenMP (threads) | `cannon_omp` | `src/openmp/cannon_omp.c` |
 | MPI (processes) | `cannon_mpi` | `src/mpi/cannon_mpi.c` |
 
+There is also an extra MPI variant, `cannon_mpi_overlap` (`src/mpi/cannon_mpi_overlap.c`), that sends the next blocks while it multiplies the current ones. It is not one of the three required versions; [docs/MPI_OVERLAP.md](docs/MPI_OVERLAP.md) explains it and compares it with `cannon_mpi`.
+
 **Team 18**
 
 | ID | Name |
@@ -27,8 +29,8 @@ Matrix multiplication **C = A × B** (two n × n matrices) with Cannon's algorit
 | Number of processes / threads is dynamic | `-t T` or `OMP_NUM_THREADS` for OpenMP, `mpirun -np P` for MPI — any value works (see below) |
 | Input size is dynamic | `-n N` for any N, or read any size from files; N does not need to be divisible by the grid size (zero padding) |
 | Steps 1–9 of the description | Followed one by one; the comments in each source file name the step numbers |
-| Test on many inputs and node counts | `scripts/run_tests.sh` — 195 checks over 10 sizes, 1–16 threads/processes, file input |
-| Time comparison for the report | `scripts/run_benchmarks.sh` + `scripts/plot_results.py` → CSV, table and charts |
+| Test on many inputs and node counts | `scripts/run_tests.sh`: 255 checks over 10 sizes, 1–16 threads/processes, file input |
+| Time comparison for the report | `scripts/run_benchmarks.sh` + `scripts/plot_results.py` → CSV, table and charts; results from a 4-core laptop are in [results/](results/) (machine details in [results/MACHINE.md](results/MACHINE.md)) |
 | External libraries only for I/O | No libraries used for the algorithm; matrix files are read and written by our own code (`common/matrix.c`) |
 
 ## Build
@@ -36,7 +38,7 @@ Matrix multiplication **C = A × B** (two n × n matrices) with Cannon's algorit
 **Linux / macOS / WSL** (needs `gcc` with OpenMP and an MPI such as OpenMPI or MPICH):
 
 ```bash
-make            # builds bin/cannon_seq, bin/cannon_omp, bin/cannon_mpi, bin/matgen
+make            # builds bin/cannon_seq, bin/cannon_omp, bin/cannon_mpi, bin/cannon_mpi_overlap, bin/matgen
 ```
 
 **Windows (Visual Studio + MS-MPI)** — install the MS-MPI runtime and SDK, then:
@@ -108,10 +110,13 @@ Run the benchmarks on a machine with at least 4 physical cores; with more worker
 common/            matrix I/O, blocks, timer, option parser (shared)
 src/sequential/    sequential version
 src/openmp/        OpenMP version
-src/mpi/           MPI version
+src/mpi/           MPI version (cannon_mpi.c) and the overlapped variant (cannon_mpi_overlap.c)
 tools/matgen.c     input file generator
-scripts/           tests, benchmarks, charts
-docs/ALGORITHM.md  how the algorithm and each version work (for the report/discussion)
+scripts/           tests (Linux and Windows), benchmarks, charts, overlap timings
+results/           benchmark results from a 4-core laptop
+docs/ALGORITHM.md    how the algorithm and each version work (for the report/discussion)
+docs/WINDOWS.md      building and testing on Windows (Visual Studio + MS-MPI)
+docs/MPI_OVERLAP.md  the overlapped MPI variant and its timings
 ```
 
 ## Deadlines
