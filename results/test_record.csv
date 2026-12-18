@@ -1,0 +1,197 @@
+dataset,n,input,program,workers,grid_q,result,max_diff,total_s
+D1,6,text files,sequential_naive,1,1,PASS,0,0.000000
+D1,6,text files,sequential,1,1,PASS,0,0.000002
+D1,6,text files,sequential,1,2,PASS,0,0.000002
+D1,6,text files,sequential,1,3,PASS,0,0.000002
+D1,6,text files,sequential,1,4,PASS,0,0.000003
+D1,6,text files,sequential,1,5,PASS,0,0.000004
+D1,6,text files,openmp,1,1,PASS,0,0.000010
+D1,6,text files,openmp,2,2,PASS,0,0.000102
+D1,6,text files,openmp,3,2,PASS,0,0.000200
+D1,6,text files,openmp,4,2,PASS,0,0.000452
+D1,6,text files,openmp,6,3,PASS,0,0.000312
+D1,6,text files,openmp,8,3,PASS,0,0.000495
+D1,6,text files,openmp,9,3,PASS,0,0.000593
+D1,6,text files,openmp,16,4,PASS,0,0.000953
+D1,6,text files,mpi,1,1,PASS,0,0.000003
+D1,6,text files,mpi_overlap,1,1,PASS,0,0.000005
+D1,6,text files,mpi,2,1,PASS,0,0.000003
+D1,6,text files,mpi_overlap,2,1,PASS,0,0.000004
+D1,6,text files,mpi,4,2,PASS,0,0.000143
+D1,6,text files,mpi_overlap,4,2,PASS,0,0.000220
+D1,6,text files,mpi,5,2,PASS,0,0.000149
+D1,6,text files,mpi_overlap,5,2,PASS,0,0.000186
+D1,6,text files,mpi,6,2,PASS,0,0.000123
+D1,6,text files,mpi_overlap,6,2,PASS,0,0.000140
+D1,6,text files,mpi,9,3,PASS,0,0.000562
+D1,6,text files,mpi_overlap,9,3,PASS,0,0.000650
+D1,6,text files,mpi,16,4,PASS,0,0.000797
+D1,6,text files,mpi_overlap,16,4,PASS,0,0.001261
+D2,37,text files,sequential_naive,1,1,PASS,0,0.000022
+D2,37,text files,sequential,1,1,PASS,0,0.000026
+D2,37,text files,sequential,1,2,PASS,0,0.000078
+D2,37,text files,sequential,1,3,PASS,0,0.000042
+D2,37,text files,sequential,1,4,PASS,0,0.000093
+D2,37,text files,sequential,1,5,PASS,0,0.000051
+D2,37,text files,openmp,1,1,PASS,0,0.000031
+D2,37,text files,openmp,2,2,PASS,0,0.000085
+D2,37,text files,openmp,3,2,PASS,0,0.000224
+D2,37,text files,openmp,4,2,PASS,0,0.000296
+D2,37,text files,openmp,6,3,PASS,0,0.000461
+D2,37,text files,openmp,8,3,PASS,0,0.000704
+D2,37,text files,openmp,9,3,PASS,0,0.000613
+D2,37,text files,openmp,16,4,PASS,0,0.001028
+D2,37,text files,mpi,1,1,PASS,0,0.000026
+D2,37,text files,mpi_overlap,1,1,PASS,0,0.000030
+D2,37,text files,mpi,2,1,PASS,0,0.000032
+D2,37,text files,mpi_overlap,2,1,PASS,0,0.000029
+D2,37,text files,mpi,4,2,PASS,0,0.000204
+D2,37,text files,mpi_overlap,4,2,PASS,0,0.000133
+D2,37,text files,mpi,5,2,PASS,0,0.000158
+D2,37,text files,mpi_overlap,5,2,PASS,0,0.000168
+D2,37,text files,mpi,6,2,PASS,0,0.000231
+D2,37,text files,mpi_overlap,6,2,PASS,0,0.000288
+D2,37,text files,mpi,9,3,PASS,0,0.000552
+D2,37,text files,mpi_overlap,9,3,PASS,0,0.000588
+D2,37,text files,mpi,16,4,PASS,0,0.000972
+D2,37,text files,mpi_overlap,16,4,PASS,0,0.000960
+D3,64,binary files,sequential_naive,1,1,PASS,0,0.000108
+D3,64,binary files,sequential,1,1,PASS,0,0.000100
+D3,64,binary files,sequential,1,2,PASS,0,0.000121
+D3,64,binary files,sequential,1,3,PASS,0,0.000145
+D3,64,binary files,sequential,1,4,PASS,0,0.000146
+D3,64,binary files,sequential,1,5,PASS,0,0.000165
+D3,64,binary files,openmp,1,1,PASS,0,0.000102
+D3,64,binary files,openmp,2,2,PASS,0,0.000267
+D3,64,binary files,openmp,3,2,PASS,0,0.000368
+D3,64,binary files,openmp,4,2,PASS,0,0.000286
+D3,64,binary files,openmp,6,3,PASS,0,0.000584
+D3,64,binary files,openmp,8,3,PASS,0,0.000645
+D3,64,binary files,openmp,9,3,PASS,0,0.000624
+D3,64,binary files,openmp,16,4,PASS,0,0.001101
+D3,64,binary files,mpi,1,1,PASS,0,0.000135
+D3,64,binary files,mpi_overlap,1,1,PASS,0,0.000106
+D3,64,binary files,mpi,2,1,PASS,0,0.000112
+D3,64,binary files,mpi_overlap,2,1,PASS,0,0.000114
+D3,64,binary files,mpi,4,2,PASS,0,0.000363
+D3,64,binary files,mpi_overlap,4,2,PASS,0,0.000410
+D3,64,binary files,mpi,5,2,PASS,0,0.000279
+D3,64,binary files,mpi_overlap,5,2,PASS,0,0.000343
+D3,64,binary files,mpi,6,2,PASS,0,0.000551
+D3,64,binary files,mpi_overlap,6,2,PASS,0,0.000352
+D3,64,binary files,mpi,9,3,PASS,0,0.000861
+D3,64,binary files,mpi_overlap,9,3,PASS,0,0.000755
+D3,64,binary files,mpi,16,4,PASS,0,0.001407
+D3,64,binary files,mpi_overlap,16,4,PASS,0,0.001025
+D4,100,random (seed 11),sequential_naive,1,1,PASS,0,0.000353
+D4,100,random (seed 11),sequential,1,1,PASS,0,0.000466
+D4,100,random (seed 11),sequential,1,2,PASS,0,0.000329
+D4,100,random (seed 11),sequential,1,3,PASS,0,0.000426
+D4,100,random (seed 11),sequential,1,4,PASS,0,0.000366
+D4,100,random (seed 11),sequential,1,5,PASS,0,0.000401
+D4,100,random (seed 11),openmp,1,1,PASS,0,0.000573
+D4,100,random (seed 11),openmp,2,2,PASS,0,0.000507
+D4,100,random (seed 11),openmp,3,2,PASS,0,0.000566
+D4,100,random (seed 11),openmp,4,2,PASS,0,0.001453
+D4,100,random (seed 11),openmp,6,3,PASS,0,0.000849
+D4,100,random (seed 11),openmp,8,3,PASS,0,0.000911
+D4,100,random (seed 11),openmp,9,3,PASS,0,0.001073
+D4,100,random (seed 11),openmp,16,4,PASS,0,0.001495
+D4,100,random (seed 11),mpi,1,1,PASS,0,0.000586
+D4,100,random (seed 11),mpi_overlap,1,1,PASS,0,0.000423
+D4,100,random (seed 11),mpi,2,1,PASS,0,0.000890
+D4,100,random (seed 11),mpi_overlap,2,1,PASS,0,0.000347
+D4,100,random (seed 11),mpi,4,2,PASS,0,0.000757
+D4,100,random (seed 11),mpi_overlap,4,2,PASS,0,0.000564
+D4,100,random (seed 11),mpi,5,2,PASS,0,0.000595
+D4,100,random (seed 11),mpi_overlap,5,2,PASS,0,0.000617
+D4,100,random (seed 11),mpi,6,2,PASS,0,0.000856
+D4,100,random (seed 11),mpi_overlap,6,2,PASS,0,0.000521
+D4,100,random (seed 11),mpi,9,3,PASS,0,0.000909
+D4,100,random (seed 11),mpi_overlap,9,3,PASS,0,0.000981
+D4,100,random (seed 11),mpi,16,4,PASS,0,0.001562
+D4,100,random (seed 11),mpi_overlap,16,4,PASS,0,0.001542
+D5,129,random (seed 12),sequential_naive,1,1,PASS,0,0.000739
+D5,129,random (seed 12),sequential,1,1,PASS,0,0.000848
+D5,129,random (seed 12),sequential,1,2,PASS,0,0.000821
+D5,129,random (seed 12),sequential,1,3,PASS,0,0.001015
+D5,129,random (seed 12),sequential,1,4,PASS,0,0.001000
+D5,129,random (seed 12),sequential,1,5,PASS,0,0.000740
+D5,129,random (seed 12),openmp,1,1,PASS,0,0.001854
+D5,129,random (seed 12),openmp,2,2,PASS,0,0.000730
+D5,129,random (seed 12),openmp,3,2,PASS,0,0.001341
+D5,129,random (seed 12),openmp,4,2,PASS,0,0.001114
+D5,129,random (seed 12),openmp,6,3,PASS,0,0.001880
+D5,129,random (seed 12),openmp,8,3,PASS,0,0.001297
+D5,129,random (seed 12),openmp,9,3,PASS,0,0.001548
+D5,129,random (seed 12),openmp,16,4,PASS,0,0.001849
+D5,129,random (seed 12),mpi,1,1,PASS,0,0.000841
+D5,129,random (seed 12),mpi_overlap,1,1,PASS,0,0.000879
+D5,129,random (seed 12),mpi,2,1,PASS,0,0.001148
+D5,129,random (seed 12),mpi_overlap,2,1,PASS,0,0.000739
+D5,129,random (seed 12),mpi,4,2,PASS,0,0.000840
+D5,129,random (seed 12),mpi_overlap,4,2,PASS,0,0.000633
+D5,129,random (seed 12),mpi,5,2,PASS,0,0.001105
+D5,129,random (seed 12),mpi_overlap,5,2,PASS,0,0.001055
+D5,129,random (seed 12),mpi,6,2,PASS,0,0.000985
+D5,129,random (seed 12),mpi_overlap,6,2,PASS,0,0.001303
+D5,129,random (seed 12),mpi,9,3,PASS,0,0.002101
+D5,129,random (seed 12),mpi_overlap,9,3,PASS,0,0.002147
+D5,129,random (seed 12),mpi,16,4,PASS,0,0.002436
+D5,129,random (seed 12),mpi_overlap,16,4,PASS,0,0.002259
+D6,500,random (seed 13),sequential_naive,1,1,PASS,0,0.044836
+D6,500,random (seed 13),sequential,1,1,PASS,0,0.038650
+D6,500,random (seed 13),sequential,1,2,PASS,0,0.037755
+D6,500,random (seed 13),sequential,1,3,PASS,0,0.042425
+D6,500,random (seed 13),sequential,1,4,PASS,0,0.046071
+D6,500,random (seed 13),sequential,1,5,PASS,0,0.045297
+D6,500,random (seed 13),openmp,1,1,PASS,0,0.049063
+D6,500,random (seed 13),openmp,2,2,PASS,0,0.026076
+D6,500,random (seed 13),openmp,3,2,PASS,0,0.032735
+D6,500,random (seed 13),openmp,4,2,PASS,0,0.027001
+D6,500,random (seed 13),openmp,6,3,PASS,0,0.037121
+D6,500,random (seed 13),openmp,8,3,PASS,0,0.031418
+D6,500,random (seed 13),openmp,9,3,PASS,0,0.028807
+D6,500,random (seed 13),openmp,16,4,PASS,0,0.030112
+D6,500,random (seed 13),mpi,1,1,PASS,0,0.051561
+D6,500,random (seed 13),mpi_overlap,1,1,PASS,0,0.039458
+D6,500,random (seed 13),mpi,2,1,PASS,0,0.049782
+D6,500,random (seed 13),mpi_overlap,2,1,PASS,0,0.049350
+D6,500,random (seed 13),mpi,4,2,PASS,0,0.021896
+D6,500,random (seed 13),mpi_overlap,4,2,PASS,0,0.023529
+D6,500,random (seed 13),mpi,5,2,PASS,0,0.024410
+D6,500,random (seed 13),mpi_overlap,5,2,PASS,0,0.033531
+D6,500,random (seed 13),mpi,6,2,PASS,0,0.030684
+D6,500,random (seed 13),mpi_overlap,6,2,PASS,0,0.023910
+D6,500,random (seed 13),mpi,9,3,PASS,0,0.026605
+D6,500,random (seed 13),mpi_overlap,9,3,PASS,0,0.026779
+D6,500,random (seed 13),mpi,16,4,PASS,0,0.045100
+D6,500,random (seed 13),mpi_overlap,16,4,PASS,0,0.032251
+D7,1000,binary files,sequential_naive,1,1,PASS,0,0.419844
+D7,1000,binary files,sequential,1,1,PASS,0,0.462554
+D7,1000,binary files,sequential,1,2,PASS,0,0.350992
+D7,1000,binary files,sequential,1,3,PASS,0,0.282404
+D7,1000,binary files,sequential,1,4,PASS,0,0.218979
+D7,1000,binary files,sequential,1,5,PASS,0,0.274562
+D7,1000,binary files,openmp,1,1,PASS,0,0.474220
+D7,1000,binary files,openmp,2,2,PASS,0,0.239224
+D7,1000,binary files,openmp,3,2,PASS,0,0.270350
+D7,1000,binary files,openmp,4,2,PASS,0,0.235824
+D7,1000,binary files,openmp,6,3,PASS,0,0.183402
+D7,1000,binary files,openmp,8,3,PASS,0,0.175020
+D7,1000,binary files,openmp,9,3,PASS,0,0.189640
+D7,1000,binary files,openmp,16,4,PASS,0,0.172070
+D7,1000,binary files,mpi,1,1,PASS,0,0.437767
+D7,1000,binary files,mpi_overlap,1,1,PASS,0,0.391407
+D7,1000,binary files,mpi,2,1,PASS,0,0.464621
+D7,1000,binary files,mpi_overlap,2,1,PASS,0,0.378734
+D7,1000,binary files,mpi,4,2,PASS,0,0.241891
+D7,1000,binary files,mpi_overlap,4,2,PASS,0,0.225891
+D7,1000,binary files,mpi,5,2,PASS,0,0.268590
+D7,1000,binary files,mpi_overlap,5,2,PASS,0,0.238347
+D7,1000,binary files,mpi,6,2,PASS,0,0.259408
+D7,1000,binary files,mpi_overlap,6,2,PASS,0,0.287597
+D7,1000,binary files,mpi,9,3,PASS,0,0.201764
+D7,1000,binary files,mpi_overlap,9,3,PASS,0,0.171597
+D7,1000,binary files,mpi,16,4,PASS,0,0.164394
+D7,1000,binary files,mpi_overlap,16,4,PASS,0,0.169037
