@@ -1,0 +1,116 @@
+=== Local | 2026-12-15T16:36:19.5545815+02:00 | Microsoft MPI Startup Program [Version 10.1.12498.16] [PRE-RELEASE] ===
+--- Local / 4 ranks ---
+mpiexec -n 4 hostname.exe
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+mpiexec -n 4 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 1024 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 1024 x 1024
+Processes      : 4 (grid 2 x 2, block size 512)
+Scatter        : 0.024727 s
+Cannon steps   : 0.428997 s  (compute 0.431197 s, shifts 0.024902 s, slowest rank)
+Gather         : 0.036138 s
+Total time     : 0.489862 s
+mpiexec -n 4 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 2048 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 2048 x 2048
+Processes      : 4 (grid 2 x 2, block size 1024)
+Scatter        : 0.138015 s
+Cannon steps   : 8.001370 s  (compute 7.931899 s, shifts 0.123532 s, slowest rank)
+Gather         : 0.066590 s
+Total time     : 8.205975 s
+--- Local / 9 ranks ---
+mpiexec -n 9 hostname.exe
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+
+
+
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+mpiexec -n 9 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 1024 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 1024 x 1024
+Processes      : 9 (grid 3 x 3, block size 342)
+Scatter        : 0.041992 s
+Cannon steps   : 0.164967 s  (compute 0.151538 s, shifts 0.058964 s, slowest rank)
+Gather         : 0.031784 s
+Total time     : 0.238743 s
+mpiexec -n 9 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 2048 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 2048 x 2048
+Processes      : 9 (grid 3 x 3, block size 683)
+Scatter        : 0.143096 s
+Cannon steps   : 5.795973 s  (compute 5.753166 s, shifts 0.189270 s, slowest rank)
+Gather         : 0.114934 s
+Total time     : 6.054003 s
+=== Local | 2026-12-15T16:37:12.9042952+02:00 | Microsoft MPI Startup Program [Version 10.1.12498.16] [PRE-RELEASE] ===
+--- Local / 4 ranks ---
+mpiexec -n 4 hostname.exe
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+mpiexec -n 4 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 1024 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 1024 x 1024
+Processes      : 4 (grid 2 x 2, block size 512)
+Scatter        : 0.020776 s
+Cannon steps   : 0.566761 s  (compute 0.543978 s, shifts 0.034775 s, slowest rank)
+Gather         : 0.020000 s
+Total time     : 0.607537 s
+mpiexec -n 4 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 2048 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 2048 x 2048
+Processes      : 4 (grid 2 x 2, block size 1024)
+Scatter        : 0.104522 s
+Cannon steps   : 7.618579 s  (compute 7.567076 s, shifts 0.097042 s, slowest rank)
+Gather         : 0.077923 s
+Total time     : 7.801024 s
+--- Local / 9 ranks ---
+mpiexec -n 9 hostname.exe
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+
+
+
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+
+
+DESKTOP-RDKPAC8
+DESKTOP-RDKPAC8
+mpiexec -n 9 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 1024 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 1024 x 1024
+Processes      : 9 (grid 3 x 3, block size 342)
+Scatter        : 0.033420 s
+Cannon steps   : 0.135785 s  (compute 0.125813 s, shifts 0.037814 s, slowest rank)
+Gather         : 0.014892 s
+Total time     : 0.184098 s
+mpiexec -n 9 C:\Users\User\Documents\Codex\2026-12-15\do\outputs\parallel-cannon-hpc\build\Release\cannon_mpi.exe -n 2048 -s 42 --verify
+Verification: PASSED (max |C - C_ref| = 0)
+Version        : MPI Cannon
+Matrix size    : 2048 x 2048
+Processes      : 9 (grid 3 x 3, block size 683)
+Scatter        : 0.120710 s
+Cannon steps   : 5.864479 s  (compute 5.729821 s, shifts 0.619859 s, slowest rank)
+Gather         : 0.080893 s
+Total time     : 6.066083 s
