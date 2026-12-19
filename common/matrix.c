@@ -1,6 +1,4 @@
-/*
- * matrix.c - implementation of the shared helpers (see matrix.h).
- */
+/* Matrix helpers, see matrix.h */
 #define _POSIX_C_SOURCE 199309L
 #include "matrix.h"
 
@@ -15,9 +13,7 @@
 #include <time.h>
 #endif
 
-/* ------------------------------------------------------------------ */
-/* allocation                                                          */
-/* ------------------------------------------------------------------ */
+/* allocation */
 double *mat_alloc(size_t rows, size_t cols)
 {
     double *m = (double *)calloc(rows * cols, sizeof(double));
@@ -30,9 +26,7 @@ double *mat_alloc(size_t rows, size_t cols)
 
 void mat_free(double *m) { free(m); }
 
-/* ------------------------------------------------------------------ */
-/* file I/O                                                            */
-/* ------------------------------------------------------------------ */
+/* file I/O */
 static int ends_with(const char *s, const char *suffix)
 {
     size_t ls = strlen(s), lx = strlen(suffix);
@@ -108,9 +102,7 @@ int mat_write(const char *path, int n, const double *m)
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/* generation (xorshift32 -> identical output on every platform)       */
-/* ------------------------------------------------------------------ */
+/* generation (xorshift32 -> identical output on every platform) */
 void mat_random(int n, double *m, unsigned int seed)
 {
     unsigned int x = seed ? seed : 0x9E3779B9u;
@@ -123,9 +115,7 @@ void mat_random(int n, double *m, unsigned int seed)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/* padding                                                             */
-/* ------------------------------------------------------------------ */
+/* padding */
 double *mat_pad(const double *src, int n, int np)
 {
     double *dst = mat_alloc((size_t)np, (size_t)np);
@@ -140,9 +130,7 @@ void mat_unpad(const double *src, int np, double *dst, int n)
         memcpy(dst + (size_t)r * n, src + (size_t)r * np, (size_t)n * sizeof(double));
 }
 
-/* ------------------------------------------------------------------ */
-/* blocks                                                              */
-/* ------------------------------------------------------------------ */
+/* blocks */
 void block_extract(const double *M, int N, int bi, int bj, int bs, double *blk)
 {
     const double *start = M + (size_t)bi * bs * N + (size_t)bj * bs;
@@ -171,9 +159,7 @@ void block_multiply_add(const double *A, const double *B, double *C, int bs)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/* reference + checking                                                */
-/* ------------------------------------------------------------------ */
+/* reference + checking */
 void mat_multiply_naive(int n, const double *A, const double *B, double *C)
 {
     memset(C, 0, (size_t)n * n * sizeof(double));
@@ -203,9 +189,7 @@ void mat_print(const char *name, int n, const double *m, int max_show)
     if (show < n) printf("  ...\n");
 }
 
-/* ------------------------------------------------------------------ */
-/* helpers                                                             */
-/* ------------------------------------------------------------------ */
+/* helpers */
 double wall_time(void)
 {
 #ifdef _WIN32

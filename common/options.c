@@ -1,7 +1,4 @@
-/*
- * options.c - a tiny portable argument parser (no getopt, so it also
- * builds with Visual Studio on Windows).
- */
+/* Simple argument parser (no getopt, so it also builds with Visual Studio). */
 #include "options.h"
 #include "matrix.h"
 

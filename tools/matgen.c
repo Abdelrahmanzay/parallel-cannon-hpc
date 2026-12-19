@@ -1,13 +1,7 @@
 /*
- * matgen.c - create input matrix files for the three programs.
- *
- *   matgen N OUT_FILE [SEED]
- *
- * Writes an N x N matrix of random integers 0..9. Use a .txt extension for
- * a readable file or .bin for a fast binary file (good for N >= 1000).
- *
- *   matgen 6 data/A_6.txt 1
- *   matgen 6 data/B_6.txt 2
+ * matgen N FILE [SEED]
+ * Writes an N x N matrix of random values 0..9 to FILE (.txt or .bin).
+ * e.g.  matgen 6 data/A_6.txt 1
  */
 #include "../common/matrix.h"
 

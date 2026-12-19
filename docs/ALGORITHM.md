@@ -1,81 +1,68 @@
-# How Cannon's Algorithm Works in This Project
+# Notes on Cannon's algorithm
 
-Notes for the report and the discussion.
+Our notes for the report and the discussion.
 
-## 1. The idea
+## Idea
 
-Normal matrix multiplication: `C[i][j] = Σ_k A[i][k] · B[k][j]`.
+C(i,j) = sum over k of A(i,k) * B(k,j), for k = 0 .. q-1, where A, B and C are split into a q x q grid of blocks and worker P(i,j) computes block C(i,j).
 
-Cannon splits the matrices into a **q × q grid of blocks** and gives every block position (i, j) to one worker P(i, j), which is responsible for C(i, j):
+So P(i,j) needs all of row i of A and all of column j of B, but only one pair at a time. Instead of copying whole rows and columns to everyone, the blocks move around: A blocks go left along their row and B blocks go up along their column. After q steps every worker has multiplied every pair it needs, and it only ever holds one A block, one B block and its C block. That's why the memory per worker stays the same no matter how many workers there are.
 
-```
-C(i,j) = Σ_k  A(i,k) · B(k,j)        k = 0 .. q-1
-```
+## Steps (same numbers as the project PDF)
 
-So P(i, j) needs every block of **row i of A** and every block of **column j of B** — but only one pair at a time. Instead of each worker fetching all of them (lots of memory and traffic), the blocks **rotate**: A blocks travel left along their row, B blocks travel up along their column. After q steps every worker has seen every pair it needs, and each worker only ever stores **one A block, one B block and one C block**. That is why storage stays constant no matter how many processes there are (the "main advantage" in the project description).
-
-## 2. Steps (matching the project PDF)
-
-| PDF step | What happens | Where in the code |
+| Step | What happens | In the code |
 |---|---|---|
-| 1–2 | Split A and B into q × q blocks of size (n/q) × (n/q) | `block_extract` |
-| 3 | P(i,j) holds A(i,j), B(i,j) and will compute C(i,j) | MPI: `MPI_Scatter`; Seq/OMP: block arrays |
-| 4–6 | Alignment: A(i,j) moves **left by i**, B(i,j) moves **up by j** (wraparound) | MPI: `shift_block(a, …, 1, -my_i)`; Seq/OMP: done while splitting |
-| 7 | C(i,j) += A_local · B_local | `block_multiply_add` |
-| 8 | A one step left, B one step up (wraparound) | MPI: `shift_block(…, -1)`; Seq/OMP: pointer rotation |
-| 9 | Repeat 7–8 until q multiplications are done | `for (step = 0; step < q; step++)` |
+| 1-2 | split A and B into q x q blocks | `block_extract` |
+| 3 | P(i,j) gets A(i,j) and B(i,j) | MPI: `MPI_Scatter`, seq/OpenMP: block arrays |
+| 4-6 | align: row i of A left by i, column j of B up by j | MPI: `shift_block(a, ..., 1, -my_i)`, seq/OpenMP: done while splitting |
+| 7 | C(i,j) += A * B | `block_multiply_add` |
+| 8 | A one step left, B one step up | MPI: `shift_block(..., -1)`, seq/OpenMP: pointer swap |
+| 9 | repeat 7-8 q times | the `step` loop |
 
-### Why the alignment works (3 × 3 example)
+### Why the alignment works (3 x 3)
 
-After alignment, P(i,j) holds A(i, i+j) and B(i+j, j) (indices mod q) — the **same k = i+j** for both, so the product is a valid term of C(i,j). Each step adds 1 to k for everyone, so after q steps every k = 0 … q-1 has been used exactly once.
+After aligning, P(i,j) has A(i, i+j) and B(i+j, j) (mod q). Both have the same k = i+j, so their product is a real term of C(i,j). Every shift adds 1 to k for everybody, so after q steps each k from 0 to q-1 was used once.
 
 ```
-A after alignment            B after alignment
-A00 A01 A02                  B00 B11 B22
-A11 A12 A10                  B10 B21 B02
-A22 A20 A21                  B20 B01 B12
+A after alignment     B after alignment
+A00 A01 A02           B00 B11 B22
+A11 A12 A10           B10 B21 B02
+A22 A20 A21           B20 B01 B12
 ```
 
-## 3. The three versions
+## The versions
 
-### Sequential (`cannon_seq`)
-One core simulates the grid: it loops over all (i, j) for each step. Shifting is done by **rotating pointers** to the blocks (no copying). `--naive` runs the plain triple loop instead; that is the baseline for speed-up.
+Sequential: one core loops over all (i,j) every step. A shift just changes which block each position points to, nothing is copied. `--naive` runs the normal triple loop, which is what we compare speed against.
 
-### OpenMP (`cannon_omp`)
-Shared memory, so blocks never have to be sent: a shift is the same pointer rotation, done by one thread (`#pragma omp single`). The q² block multiplications of a step are independent (each writes only its own C(i,j)), so they run in parallel with `#pragma omp for collapse(2)` — **no locks or atomics**.
-Synchronisation = the implicit barriers:
-* after multiplying (nobody shifts while others still multiply),
-* after the shift (nobody multiplies with old blocks).
+OpenMP: the threads share memory so a shift is the same pointer swap, done by one thread in `omp single`. The q*q multiplications in a step don't depend on each other (each one writes only its own C(i,j)), so `omp for collapse(2)` runs them in parallel without locks. There are two barriers per step: after the multiply (so nobody shifts while someone is still multiplying) and after the shift (so nobody multiplies old blocks).
 
-### MPI (`cannon_mpi`)
-Distributed memory — this is the "real" Cannon:
-* `MPI_Cart_create` builds a **periodic** q × q grid, so wraparound is automatic.
-* `MPI_Cart_shift(grid, dim, disp, &src, &dst)` gives the neighbour to send to and receive from (dim 1 = left/right, dim 0 = up/down; negative disp = left/up).
-* `MPI_Sendrecv_replace` sends my block and receives the new one into the same buffer → one buffer per matrix, no deadlock.
-* Rank 0 reads/generates the matrices, `MPI_Scatter`s the blocks and `MPI_Gather`s C at the end.
-* Timing reports scatter, compute, shift (communication) and gather separately; compute/shift use the **slowest** rank (`MPI_Reduce` with `MPI_MAX`).
+MPI: this is the real version where every process has its own memory.
+- `MPI_Cart_create` makes a periodic q x q grid so wraparound is automatic.
+- `MPI_Cart_shift` gives the neighbour to send to and receive from (dim 1 = left/right, dim 0 = up/down, negative = left/up).
+- `MPI_Sendrecv_replace` sends our block and receives the new one in the same buffer, so it can't deadlock.
+- Rank 0 reads the matrices, scatters the blocks and gathers C at the end.
+- The program prints scatter, compute, shift and gather times. Compute and shift are the max over all ranks (`MPI_Reduce` with `MPI_MAX`).
 
-## 4. Handling any n and any number of workers
+## Any n and any number of workers
 
-* **n not divisible by q** — pad A and B with zeros up to N = ⌈n/q⌉·q. Zero rows/columns add nothing to the product, and the extra part of C is cut off.
-* **MPI process count not a perfect square** — use q = ⌊√P⌋; the extra P − q² ranks are removed with `MPI_Comm_split(… MPI_UNDEFINED …)` and exit cleanly.
-* **OpenMP thread count** — q = ⌈√T⌉ so every thread has at least one block.
-* **q > n** (tiny matrix) — q is reduced to n.
+- n not divisible by q: pad with zeros to the next multiple of q. The zeros don't change the product and we cut them off at the end.
+- MPI process count not a perfect square: q = floor(sqrt(p)), the extra ranks leave with `MPI_Comm_split(..., MPI_UNDEFINED, ...)`.
+- OpenMP: q = ceil(sqrt(threads)) so every thread has at least one block.
+- If q > n we set q = n.
 
-## 5. Complexity (for the report)
+## Cost
 
-With p = q² workers and blocks of size m = n/q:
+With p = q*q workers and block size m = n/q:
+- each worker does q multiplications of m x m blocks = n^3/p work, so the best speed-up is p
+- MPI sends about 2(q-1) blocks per matrix plus the alignment, so roughly 2n^2/sqrt(p) values per process
+- memory is 3 blocks per worker = 3n^2/p (rank 0 also keeps the full matrices for input/output)
 
-* Computation per worker: q steps × m³ = n³/p → ideal speed-up p.
-* Communication per worker (MPI): 2(q−1) + alignment shifts, each m² values → about 2·n²/√p values.
-* Memory per worker: 3 blocks = 3·n²/p values (+ rank 0 keeps the full matrices for I/O).
+What we expect (and saw):
+- small n: parallel can be slower than sequential because of thread start-up, barriers and messages
+- big n: speed-up goes up towards the number of physical cores
+- more workers than cores: no more gain
+- on one machine MPI pays for copying messages that OpenMP doesn't need, but MPI can run on many machines
 
-Expected behaviour to discuss:
-* Small n → parallel versions can be **slower** than sequential (thread start-up, barriers, message latency dominate).
-* Large n → computation dominates and speed-up grows toward the number of physical cores.
-* More workers than physical cores → no further gain (oversubscription).
-* MPI on one machine pays for copying messages that OpenMP avoids; MPI's advantage is that it scales to many machines.
+## Checking results
 
-## 6. Verification
-
-Random matrices contain the integers 0–9, so every partial sum is an exact integer in double precision. That makes the comparison with the naive triple loop exact: `--verify` expects a max difference of **0**.
+Random matrices only have integers 0-9, so every sum is exact in double. That's why `--verify` expects a difference of exactly 0 from the triple loop.

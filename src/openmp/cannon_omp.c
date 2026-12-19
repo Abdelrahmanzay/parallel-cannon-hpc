@@ -1,28 +1,10 @@
 /*
- * cannon_omp.c - OpenMP version (shared memory, threads).
- *
- * The q x q grid of the project description becomes a q x q grid of
- * blocks that the threads work on in parallel:
- *
- *   1-3. Split A and B into q x q blocks; grid position (i,j) computes C(i,j).
- *   4-6. Alignment: A(i,j) shifted left by i, B(i,j) shifted up by j
- *        (done in parallel while splitting).
- *   7.   All q*q block multiplications C(i,j) += A(i,j)*B(i,j) run in
- *        parallel  (#pragma omp for collapse(2)).
- *   8.   Shift: every A block one step left, every B block one step up.
- *        In shared memory this is a pointer rotation (no data is copied),
- *        done by one thread between two barriers.
- *   9.   Repeat 7-8 q times.
- *
- * Thread count is dynamic (-t T or OMP_NUM_THREADS). The grid size q is
- * chosen as ceil(sqrt(T)) by default, so there are at least as many blocks
- * as threads; with T = 4, 9, 16 ... every thread is exactly one "process"
- * P(i,j) of the original algorithm. Any other T also works (blocks are
- * shared out with a static schedule). Use -q to force a grid size.
- *
- * The block multiplications of one step are independent (each writes its
- * own C(i,j)), so no locks or atomics are needed: the only synchronisation
- * is the barrier after each multiply phase and after each shift.
+ * Cannon's algorithm - OpenMP version.
+ * In each step the threads share the q*q block multiplications
+ * (omp for collapse(2)). Each one writes its own C(i,j) so no locks needed.
+ * The shift is a pointer swap done by one thread (omp single).
+ * Barriers: after the multiply loop and after the shift.
+ * Default grid is ceil(sqrt(threads)) so every thread gets at least one block.
  */
 #include "../../common/matrix.h"
 #include "../../common/options.h"
@@ -56,12 +38,11 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
 
     #pragma omp parallel
     {
-        /* Loop indices are declared here, not in the for statements: MSVC's
-         * C compiler rejects "for (int i = ...)" under OpenMP. Declared inside
-         * the parallel region, so every thread has its own copy. */
+        /* declared here because MSVC doesn't accept for (int i...) with OpenMP;
+         * inside the parallel region so each thread has its own */
         int i, j;
 
-        /* Steps 1-6: split + initial alignment, in parallel over blocks. */
+        /* split + align, in parallel over the blocks */
         #pragma omp for collapse(2) schedule(static)
         for (i = 0; i < q; i++) {
             for (j = 0; j < q; j++) {
@@ -70,22 +51,22 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
                 block_extract(Ap, N, i, (j + i) % q, bs, a[AT(i, j)]); /* left by i */
                 block_extract(Bp, N, (i + j) % q, j, bs, b[AT(i, j)]); /* up by j  */
             }
-        } /* implicit barrier: every block is aligned before anyone multiplies */
+        } /* barrier: all blocks aligned before anyone multiplies */
 
         #pragma omp single
         t1 = omp_get_wtime();
 
         for (int step = 0; step < q; step++) {
-            /* Step 7: all local block multiplications in parallel. */
+            /* multiply all blocks in parallel */
             #pragma omp for collapse(2) schedule(static)
             for (i = 0; i < q; i++)
                 for (j = 0; j < q; j++)
                     block_multiply_add(a[AT(i, j)], b[AT(i, j)], slabC + AT(i, j) * blk, bs);
-            /* implicit barrier: nobody shifts while someone still multiplies */
+            /* barrier: nobody shifts while others still multiply */
 
             if (step == q - 1) break; /* same value of step in every thread */
 
-            /* Step 8: shift A left by 1 and B up by 1 (with wraparound). */
+            /* shift A left by 1 and B up by 1 */
             #pragma omp single
             {
                 for (i = 0; i < q; i++)
@@ -97,10 +78,10 @@ static void cannon_openmp(int n, int q, const double *A, const double *B, double
                     for (j = 0; j < q; j++)
                         tmp[AT(i, j)] = b[AT((i + 1) % q, j)];
                 { double **s = b; b = tmp; tmp = s; }
-            } /* implicit barrier: everyone sees the new a/b before step 7 */
+            } /* barrier: everyone sees the new blocks */
         }
 
-        /* Reassemble C from its blocks, in parallel. */
+        /* put C back together */
         #pragma omp for collapse(2) schedule(static)
         for (i = 0; i < q; i++)
             for (j = 0; j < q; j++)

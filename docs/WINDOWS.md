@@ -9,17 +9,17 @@ CMake and MS-MPI 10.1. All three programs build with CMake and
 
 | Tool | Why | Install command (PowerShell) |
 |---|---|---|
-| Visual Studio 2022 (or just the Build Tools) with the **Desktop development with C++** workload | C compiler (MSVC), OpenMP runtime | `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` |
+| Visual Studio 2022 (or just the Build Tools) with the Desktop development with C++ workload | C compiler (MSVC), OpenMP runtime | `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` |
 | CMake 3.12 or newer | generates the Visual Studio project | `winget install --id Kitware.CMake -e` |
-| MS-MPI runtime (`msmpisetup.exe`) | `mpiexec` and `msmpi.dll`, needed to **run** the MPI program | `winget install --id Microsoft.msmpi -e` |
-| MS-MPI SDK (`msmpisdk.msi`) | `mpi.h` and `msmpi.lib`, needed to **build** the MPI program | `winget install --id Microsoft.msmpisdk -e` |
+| MS-MPI runtime (`msmpisetup.exe`) | `mpiexec` and `msmpi.dll`, needed to run the MPI program | `winget install --id Microsoft.msmpi -e` |
+| MS-MPI SDK (`msmpisdk.msi`) | `mpi.h` and `msmpi.lib`, needed to build the MPI program | `winget install --id Microsoft.msmpisdk -e` |
 
 The MS-MPI installers can also be downloaded from
 <https://learn.microsoft.com/message-passing-interface/microsoft-mpi> (install both files).
 
 The MS-MPI installers set the system environment variables `MSMPI_INC`,
-`MSMPI_LIB64` and `MSMPI_BIN`, and add `MSMPI_BIN` to `PATH`. **Open a new
-terminal after installing** so it sees them; CMake uses them to find MPI.
+`MSMPI_LIB64` and `MSMPI_BIN`, and add `MSMPI_BIN` to `PATH`. Open a new
+terminal after installing so it sees them; CMake uses them to find MPI.
 Check with:
 
 ```powershell
@@ -132,7 +132,7 @@ Two separate MSVC limits are involved:
    `CMakeLists.txt` already handles this by adding `/openmp:llvm` for MSVC,
    which uses the newer LLVM OpenMP runtime (`libomp140.x86_64.dll`,
    installed with the Visual C++ runtime) and supports `collapse`.
-2. Even with `/openmp:llvm`, MSVC's **C** compiler does not accept a loop
+2. Even with `/openmp:llvm`, MSVC's C compiler does not accept a loop
    variable declared inside the `for` statement (`for (int i = 0; ...)`)
    in an OpenMP loop. It rejects the outer loop, and then cannot find the
    two loops that `collapse(2)` asks for. (The same code compiles as C++,

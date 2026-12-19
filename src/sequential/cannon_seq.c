@@ -1,25 +1,9 @@
 /*
- * cannon_seq.c - SEQUENTIAL version.
- *
- * One core simulates the whole q x q grid of "processes" from the project
- * description, step by step:
- *
- *   1-2. Split A and B into q x q blocks A(i,j), B(i,j) of size (n/q)x(n/q).
- *   3.   "Process" (i,j) owns A(i,j), B(i,j) and computes C(i,j).
- *   4-6. Alignment: shift A(i,j) left by i, B(i,j) up by j (wraparound).
- *   7.   Every (i,j): C(i,j) += A(i,j) * B(i,j).
- *   8.   Shift every A block one step left and every B block one step up.
- *   9.   Repeat 7-8 until q multiplications are done.
- *
- * Shifting a block is done by moving pointers, not copying data: in shared
- * memory "sending block X to my neighbour" just means the neighbour now
- * points at X. Storage stays constant (3 blocks per grid position).
- *
- * --naive runs the plain triple loop instead (the classic sequential
- * baseline used for the speed-up comparison in the report).
- *
- * n does not have to be a multiple of q: the matrices are zero-padded up to
- * the next multiple, which does not change the product's top-left n x n part.
+ * Cannon's algorithm - sequential version.
+ * One core plays all the P(i,j) of the q x q grid. Shifting a block just
+ * moves a pointer, no copying. --naive runs the normal triple loop instead
+ * (this is the baseline we time against). If n isn't a multiple of q the
+ * matrices are padded with zeros.
  */
 #include "../../common/matrix.h"
 #include "../../common/options.h"
@@ -54,9 +38,8 @@ static void cannon_sequential(int n, int q, const double *A, const double *B, do
 
     double t0 = wall_time();
 
-    /* Steps 1-3 + 4-6: split into blocks AND apply the initial alignment in
-     * one go. Position (i,j) receives A(i, (j+i) mod q)  -> A shifted left by i
-     *                               and  B((i+j) mod q, j) -> B shifted up by j  */
+    /* split into blocks and align at the same time:
+     * (i,j) gets A(i, (i+j)%q) and B((i+j)%q, j) */
     for (int i = 0; i < q; i++) {
         for (int j = 0; j < q; j++) {
             a[AT(i, j)] = slabA + AT(i, j) * blk;
@@ -67,22 +50,21 @@ static void cannon_sequential(int n, int q, const double *A, const double *B, do
     }
     double t1 = wall_time();
 
-    /* Steps 7-9 */
     for (int step = 0; step < q; step++) {
-        /* 7. local block multiplication at every grid position */
+        /* multiply at every grid position */
         for (int i = 0; i < q; i++)
             for (int j = 0; j < q; j++)
                 block_multiply_add(a[AT(i, j)], b[AT(i, j)], slabC + AT(i, j) * blk, bs);
 
         if (step == q - 1) break; /* no shift needed after the last multiply */
 
-        /* 8a. every A block moves one step LEFT: (i,j) gets what (i,j+1) had */
+        /* shift A left: (i,j) gets what (i,j+1) had */
         for (int i = 0; i < q; i++)
             for (int j = 0; j < q; j++)
                 tmp[AT(i, j)] = a[AT(i, (j + 1) % q)];
         { double **s = a; a = tmp; tmp = s; }
 
-        /* 8b. every B block moves one step UP: (i,j) gets what (i+1,j) had */
+        /* shift B up: (i,j) gets what (i+1,j) had */
         for (int i = 0; i < q; i++)
             for (int j = 0; j < q; j++)
                 tmp[AT(i, j)] = b[AT((i + 1) % q, j)];

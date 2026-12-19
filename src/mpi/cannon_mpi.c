@@ -1,29 +1,11 @@
 /*
- * cannon_mpi.c - MPI version (distributed memory, processes).
- *
- * This is Cannon's algorithm exactly as in the project description:
- *
- *   1-2. A and B (n x n) are partitioned into p = q x q blocks of size
- *        (n/q) x (n/q), q = sqrt(p).
- *   3.   Process P(i,j) stores A(i,j) and B(i,j) and computes C(i,j).
- *        Rank 0 reads/generates the matrices and scatters the blocks.
- *   4-6. Alignment: A(i,j) is shifted LEFT by i, B(i,j) UP by j, with
- *        wraparound, using a periodic 2-D Cartesian communicator.
- *   7.   Each process multiplies its local blocks: C(i,j) += A * B.
- *   8.   A blocks move one step left, B blocks one step up (wraparound).
- *   9.   Repeat 7-8 until q multiplications are done; rank 0 gathers C.
- *
- * Each process only ever holds 3 blocks (A, B, C) plus one receive buffer,
- * so per-process memory does not grow with the number of processes.
- *
- * Dynamic process count: any p works. Cannon needs a square grid, so the
- * program uses the largest q with q*q <= p; extra processes are excluded
- * from the computation (a warning is printed). Run with 1, 4, 9, 16, 25 ...
- * processes to use them all.
- *
- * Dynamic matrix size: n does not need to be divisible by q; the matrices
- * are zero-padded to the next multiple of q, and the padding is removed
- * from the result.
+ * Cannon's algorithm - MPI version.
+ * q x q periodic grid of processes, each one holds one block of A, B and C.
+ * Rank 0 scatters the blocks, then we align (A left by i, B up by j), then
+ * q times: multiply, shift A left by 1 and B up by 1 (MPI_Sendrecv_replace).
+ * Rank 0 gathers C at the end.
+ * If p isn't a perfect square we use the biggest q*q <= p and the rest exit.
+ * n doesn't have to divide by q, we pad with zeros.
  */
 #include "../../common/matrix.h"
 #include "../../common/options.h"
@@ -33,9 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Shift 'block' by 'disp' positions along grid dimension 'dim' (0 = rows /
- * vertical, 1 = columns / horizontal) with wraparound. Negative disp moves
- * data towards lower indices (left / up). */
+/* shift a block along dim (0 = up/down, 1 = left/right), negative = left/up */
 static void shift_block(double *block, int count, int dim, int disp, MPI_Comm grid)
 {
     if (disp == 0) return;
@@ -62,7 +42,7 @@ int main(int argc, char **argv)
         return rc > 0 ? 0 : 1;
     }
 
-    /* ---------------- choose the process grid ---------------- */
+    /* choose the process grid */
     int q = int_sqrt_floor(world_size);
     int p = q * q;
 
@@ -91,8 +71,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    /* Periodic (wraparound) 2-D grid. reorder = 0 keeps rank numbers, so
-     * world rank 0 is also rank 0 in the grid and owns the full matrices. */
+    /* periodic 2D grid, reorder = 0 so rank 0 stays rank 0 */
     MPI_Comm grid;
     int dims[2] = {q, q}, periods[2] = {1, 1};
     MPI_Cart_create(active, 2, dims, periods, 0, &grid);
@@ -113,7 +92,7 @@ int main(int argc, char **argv)
     MPI_Barrier(grid);
     double t_start = MPI_Wtime();
 
-    /* ---------------- step 3: distribute the blocks ---------------- */
+    /* step 3: distribute the blocks */
     double *sendA = NULL, *sendB = NULL;
     if (rank == 0) {
         double *Ap = (N == n) ? A : mat_pad(A, n, N);
@@ -137,14 +116,14 @@ int main(int argc, char **argv)
 
     double t_dist = MPI_Wtime();
 
-    /* ---------------- steps 4-6: initial alignment ---------------- */
+    /* steps 4-6: initial alignment */
     double comm = 0.0, compute = 0.0, t;
     t = MPI_Wtime();
     shift_block(a, blk, 1, -my_i, grid); /* A(i,j) left by i */
     shift_block(b, blk, 0, -my_j, grid); /* B(i,j) up by j   */
     comm += MPI_Wtime() - t;
 
-    /* ---------------- steps 7-9: multiply and shift q times ---------------- */
+    /* steps 7-9: multiply and shift q times */
     for (int step = 0; step < q; step++) {
         t = MPI_Wtime();
         block_multiply_add(a, b, c, bs);           /* step 7 */
@@ -160,7 +139,7 @@ int main(int argc, char **argv)
 
     double t_cannon = MPI_Wtime();
 
-    /* ---------------- gather C(i,j) on rank 0 ---------------- */
+    /* gather C(i,j) on rank 0 */
     double *recvC = (rank == 0) ? mat_alloc((size_t)p, (size_t)blk) : NULL;
     MPI_Gather(c, blk, MPI_DOUBLE, recvC, blk, MPI_DOUBLE, 0, grid);
 

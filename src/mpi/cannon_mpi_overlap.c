@@ -1,29 +1,10 @@
 /*
- * cannon_mpi_overlap.c - MPI version that overlaps communication with
- * computation.
- *
- * Same algorithm, options and output as cannon_mpi.c. Only steps 7-9 (the
- * main loop) differ:
- *
- *   cannon_mpi.c            multiply, then wait while A and B are shifted
- *   cannon_mpi_overlap.c    start the shift (MPI_Irecv / MPI_Isend),
- *                           multiply while the messages travel,
- *                           MPI_Waitall, swap the buffers
- *
- * Each matrix has two buffers: the current block (being multiplied and sent)
- * and a spare one (being received into). This is safe because the
- * multiplication only READS the current blocks, which MPI (since 2.2) allows
- * during a pending send, and nobody touches the spare blocks before
- * MPI_Waitall returns.
- *
- * Cost: 5 blocks per process (2 x A, 2 x B, C) instead of 3. It is still
- * independent of the number of steps.
- *
- * The initial alignment stays blocking: the first multiplication needs the
- * aligned blocks, so there is no work to overlap it with.
- *
- * Any process count and any n work exactly as in cannon_mpi.c: the largest
- * q x q grid is used, and the matrices are zero-padded to a multiple of q.
+ * Same as cannon_mpi.c but the shifts overlap with the multiply:
+ * start MPI_Isend/MPI_Irecv into spare buffers, multiply the current blocks,
+ * then MPI_Waitall and swap. The multiply only reads the blocks being sent
+ * and nothing touches the spare ones before Waitall, so this is safe.
+ * Needs 5 blocks per process instead of 3. The first alignment is still
+ * blocking because the first multiply needs the aligned blocks.
  */
 #include "../../common/matrix.h"
 #include "../../common/options.h"
@@ -33,10 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Blocking shift, used only for the initial alignment.
- * Shift 'block' by 'disp' positions along grid dimension 'dim' (0 = rows /
- * vertical, 1 = columns / horizontal) with wraparound. Negative disp moves
- * data towards lower indices (left / up). */
+/* blocking shift, only used for the alignment (dim 0 = up/down, 1 = left/right) */
 static void shift_block(double *block, int count, int dim, int disp, MPI_Comm grid)
 {
     if (disp == 0) return;
@@ -70,7 +48,7 @@ int main(int argc, char **argv)
         return rc > 0 ? 0 : 1;
     }
 
-    /* ---------------- choose the process grid ---------------- */
+    /* choose the process grid */
     int q = int_sqrt_floor(world_size);
     int p = q * q;
 
@@ -99,8 +77,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    /* Periodic (wraparound) 2-D grid. reorder = 0 keeps rank numbers, so
-     * world rank 0 is also rank 0 in the grid and owns the full matrices. */
+    /* periodic 2D grid, reorder = 0 so rank 0 stays rank 0 */
     MPI_Comm grid;
     int dims[2] = {q, q}, periods[2] = {1, 1};
     MPI_Cart_create(active, 2, dims, periods, 0, &grid);
@@ -123,7 +100,7 @@ int main(int argc, char **argv)
     MPI_Barrier(grid);
     double t_start = MPI_Wtime();
 
-    /* ---------------- step 3: distribute the blocks ---------------- */
+    /* step 3: distribute the blocks */
     double *sendA = NULL, *sendB = NULL;
     if (rank == 0) {
         double *Ap = (N == n) ? A : mat_pad(A, n, N);
@@ -147,14 +124,14 @@ int main(int argc, char **argv)
 
     double t_dist = MPI_Wtime();
 
-    /* ---------------- steps 4-6: initial alignment ---------------- */
+    /* steps 4-6: initial alignment */
     double comm = 0.0, compute = 0.0, t;
     t = MPI_Wtime();
     shift_block(a, blk, 1, -my_i, grid); /* A(i,j) left by i */
     shift_block(b, blk, 0, -my_j, grid); /* B(i,j) up by j   */
     comm += MPI_Wtime() - t;
 
-    /* ---------------- steps 7-9: multiply while shifting ---------------- */
+    /* steps 7-9: multiply while shifting */
     int a_from, a_to, b_from, b_to;
     MPI_Cart_shift(grid, 1, -1, &a_from, &a_to); /* A moves one step left */
     MPI_Cart_shift(grid, 0, -1, &b_from, &b_to); /* B moves one step up   */
@@ -187,7 +164,7 @@ int main(int argc, char **argv)
 
     double t_cannon = MPI_Wtime();
 
-    /* ---------------- gather C(i,j) on rank 0 ---------------- */
+    /* gather C(i,j) on rank 0 */
     double *recvC = (rank == 0) ? mat_alloc((size_t)p, (size_t)blk) : NULL;
     MPI_Gather(c, blk, MPI_DOUBLE, recvC, blk, MPI_DOUBLE, 0, grid);
 

@@ -1,22 +1,6 @@
 /*
- * options.h - command-line options shared by the three programs.
- *
- * Input (pick one):
- *   -n N            generate random N x N matrices A and B
- *   -a FILE -b FILE read A and B from files (.txt or .bin)
- *
- * Other options:
- *   -s SEED         random seed for generated matrices        (default 42)
- *   -o FILE         write the result C to FILE (.txt or .bin)
- *   -q Q            grid size: the matrices are split into Q x Q blocks
- *                   (sequential / OpenMP only; MPI uses sqrt(#processes))
- *   -t T            number of OpenMP threads                   (OpenMP only)
- *   --naive         sequential only: run the plain triple loop instead of
- *                   the sequential (single-core) Cannon simulation
- *   --verify        compare C with the naive triple-loop result
- *   --print         print the top-left corner of A, B and C
- *   --csv           print one machine-readable CSV line (for benchmarks)
- *   -h, --help      show help
+ * Command-line options shared by all programs. Run any of them with -h
+ * to see the list (-n, -a/-b, -s, -o, -q, -t, --naive, --verify, --print, --csv).
  */
 #ifndef CANNON_OPTIONS_H
 #define CANNON_OPTIONS_H
